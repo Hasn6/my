@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Neon Pro Dashboard</title>
+    <style>
+        /* التصميم النيون الجذاب */
+        body { font-family: 'Cairo', sans-serif; background: #050505; color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: #111; padding: 30px; border-radius: 20px; width: 350px; text-align: center; border: 2px solid #0ff; box-shadow: 0 0 20px #0ff; }
+        input { background: #000; border: 1px solid #0ff; color: #fff; padding: 10px; width: 80%; border-radius: 5px; margin-bottom: 10px; }
+        .btn { background: transparent; color: #0ff; border: 2px solid #0ff; padding: 10px; border-radius: 5px; cursor: pointer; width: 90%; margin-top: 10px; font-weight: bold; transition: 0.3s; }
+        .btn:hover { background: #0ff; color: #000; }
+        #history { text-align: right; font-size: 0.75em; color: #888; margin-top: 15px; height: 100px; overflow-y: auto; border-top: 1px solid #333; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="loginBox">
+    <h2>تسجيل الدخول</h2>
+    <input type="password" id="passInput" placeholder="كلمة السر (1234)">
+    <button class="btn" onclick="checkPass()">دخول</button>
+</div>
+
+<div class="container" id="planBox" style="display: none;">
+    <h2>اختر باقتك للبدء</h2>
+    <button class="btn" onclick="setPlan('الأساسية')">الأساسية (5 مهام)</button>
+    <button class="btn" onclick="setPlan('الذهبية')">الذهبية (20 مهمة)</button>
+</div>
+
+<div class="container" id="mainApp" style="display: none;">
+    <h3>رصيدك: <span id="balance">0</span>$</h3>
+    <p>الباقة: <span id="planName"></span></p>
+    <button class="btn" onclick="earn()">إنجاز تقييم</button>
+    <button class="btn" onclick="logout()" style="border-color: #f0f;">خروج</button>
+    <div id="history">سجل العمليات:</div>
+</div>
+
+<script>
+    // الإعدادات وقواعد العمل
+    const plans = { "الأساسية": { limit: 5, reward: 2 }, "الذهبية": { limit: 20, reward: 2 } };
+    let balance = parseInt(localStorage.getItem('myBalance')) || 0;
+    let currentPlan = localStorage.getItem('myPlan');
+
+    function checkPass() {
+        if (document.getElementById('passInput').value === "1234") {
+            document.getElementById('loginBox').style.display = 'none';
+            currentPlan ? document.getElementById('mainApp').style.display = 'block' : document.getElementById('planBox').style.display = 'block';
+        } else { alert("كلمة السر خاطئة!"); }
+    }
+
+    function setPlan(planName) {
+        localStorage.setItem('myPlan', planName);
+        location.reload();
+    }
+
+    function earn() {
+        let dailyCount = parseInt(localStorage.getItem('dailyCount')) || 0;
+        let today = new Date().toDateString();
+        if (today !== localStorage.getItem('lastDate')) { dailyCount = 0; localStorage.setItem('lastDate', today); }
+        
+        let plan = plans[currentPlan];
+        if (dailyCount < plan.limit) {
+            balance += plan.reward;
+            dailyCount++;
+            localStorage.setItem('myBalance', balance);
+            localStorage.setItem('dailyCount', dailyCount);
+            document.getElementById('balance').innerText = balance;
+            let p = document.createElement("p"); p.innerText = "تم ربح " + plan.reward + "$";
+            document.getElementById('history').prepend(p);
+        } else { alert("انتهت مهامك اليومية!"); }
+    }
+
+    function logout() { localStorage.removeItem('myPlan'); location.reload(); }
+    
+    if (localStorage.getItem('myPlan')) {
+        document.getElementById('planName').innerText = localStorage.getItem('myPlan');
+        document.getElementById('balance').innerText = balance;
+    }
+</script>
+</body>
+</html>
